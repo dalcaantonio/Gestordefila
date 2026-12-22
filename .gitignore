@@ -5,3 +5,5 @@ config/database.php
 .DS_Store
 Thumbs.db
 *.log
+
+Gestordefila/
