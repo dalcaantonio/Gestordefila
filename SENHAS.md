@@ -11,7 +11,7 @@
 
 Os dispositivos **não usam tokens na URL**. Cada equipamento configura-se em `telas/configurar.php`:
 
-1. Abrir `telas/configurar.php` no dispositivo
+1. Abrir `telas/configurar.php` no dispositivo (ou usar o botão **Configurar Dispositivo** no painel do gerente)
 2. Escolher a função (Utente / Visualização / Balcão)
 3. O token é gerado automaticamente e guardado na sessão
 

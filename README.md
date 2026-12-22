@@ -56,7 +56,7 @@ Cada equipamento **configura-se a si próprio** — não é preciso token na URL
 2. Separadores disponíveis:
    - **Serviços** — criar/ativar serviços com prefixo (A, B, C...)
    - **Funcionários** — criar funcionários e redefinir palavras-passe
-   - **Dispositivos** — listar dispositivos registados e ativar/desativar
+   - **Dispositivos** — listar dispositivos registados, atribuir **número de balcão** e ativar/desativar
    - **Relatório do Dia** — estatísticas + botão **Encerrar Expediente**
 
 ### 2. Terminal Utente
@@ -70,7 +70,7 @@ Após configurar como **Utente**:
 
 Após configurar como **Visualização**:
 - Mostra senhas em espera por serviço
-- Mostra senha em atendimento + caixa + funcionário
+- Mostra senha em atendimento + **número do balcão** + serviço
 - Destaque piscante de 10s no último chamado
 - Atualiza a cada 3 segundos
 
@@ -124,6 +124,7 @@ Também ocorre automaticamente às **15:30**.
 - Novo dia operacional reinicia os contadores
 - Interface em português de Portugal ("palavra-passe", "utilizador", "ecrã")
 - Dispositivos identificam-se por sessão — sem tokens em URLs
+- O gerente atribui o **número do balcão** a cada dispositivo; a TV direciona o cliente para "Balcão N"
 
 ## Limpar dados de teste
 
