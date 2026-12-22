@@ -49,7 +49,7 @@ foreach ($linhas as $l) {
 $stmt = $db->prepare(
     "SELECT sn.id, sn.codigo, sn.chamado_em, sn.caixa_token,
             s.nome AS servico, u.nome AS funcionario,
-            d.nome AS caixa_nome
+            d.nome AS caixa_nome, d.numero AS caixa_numero
      FROM senhas sn
      JOIN servicos s ON s.id = sn.servico_id
      LEFT JOIN usuarios u ON u.id = sn.funcionario_id
@@ -64,11 +64,16 @@ $atendimentos = $stmt->fetchAll();
 $ultimoChamado = null;
 if ($atendimentos) {
     $u = $atendimentos[0];
+    // Número do balcão: usa o campo numero do dispositivo; fallback para dígitos do nome
+    $caixaNome = $u['caixa_nome'] ?: '';
+    $caixaNumero = trim((string)($u['caixa_numero'] ?? ''));
+    if ($caixaNumero === '' && $caixaNome !== '' && preg_match('/\d+/', $caixaNome, $m)) {
+        $caixaNumero = $m[0];
+    }
     $ultimoChamado = [
         'codigo' => $u['codigo'],
         'servico' => $u['servico'],
-        'caixa' => $u['caixa_nome'] ?: 'Balcão',
-        'funcionario' => $u['funcionario'] ?: '',
+        'caixa' => $caixaNumero !== '' ? 'Balcão ' . $caixaNumero : ($caixaNome !== '' ? $caixaNome : 'Balcão'),
         'chamado_em' => $u['chamado_em'],
     ];
 }

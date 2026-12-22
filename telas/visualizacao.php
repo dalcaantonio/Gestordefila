@@ -164,7 +164,6 @@ if (!$dispositivo || $dispositivo['tipo'] !== 'visualizacao') {
             cod.textContent = u.codigo;
             let html = `Serviço: <strong>${esc(u.servico)}</strong><br>`;
             html += `Caixa: <strong>${esc(u.caixa)}</strong>`;
-            if (u.funcionario) html += ` — ${esc(u.funcionario)}`;
             det.innerHTML = html;
 
             // Destaque piscante durante 10s após a chamada

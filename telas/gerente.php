@@ -38,6 +38,7 @@ $usuario = usuarioLogado();
         <h1>Gestão de Fila Bancária</h1>
         <div class="topbar-user">
             <span><?= e($usuario['nome']) ?> (Gerente)</span>
+            <a href="configurar.php" target="_blank" class="btn btn-sm">Configurar Dispositivo</a>
             <a href="../api/logout.php" class="btn btn-sm">Sair</a>
         </div>
     </header>
@@ -93,7 +94,8 @@ $usuario = usuarioLogado();
                 <h2>Dispositivos</h2>
                 <p class="hint">Os dispositivos configuram-se sozinhos: abra <code>telas/configurar.php</code> em cada equipamento, escolha a função e o token é gerado automaticamente. A lista abaixo mostra os dispositivos registados.</p>
                 <form id="form-dispositivo" class="form-inline">
-                    <input type="text" name="nome" placeholder="Nome do dispositivo (ex: Balcão 1)" required>
+                    <input type="text" name="nome" placeholder="Nome do dispositivo (ex: Terminal 1)" required>
+                    <input type="text" name="numero" placeholder="Nº balcão (ex: 1)" style="max-width:120px;">
                     <select name="tipo" required>
                         <option value="utente">Utente</option>
                         <option value="visualizacao">Visualização</option>
@@ -102,7 +104,7 @@ $usuario = usuarioLogado();
                     <button type="submit" class="btn btn-primary">Registar</button>
                 </form>
                 <table class="table" id="tabela-dispositivos">
-                    <thead><tr><th>Nome</th><th>Tipo</th><th>Token</th><th>Ativo</th><th>Ações</th></tr></thead>
+                    <thead><tr><th>Nome</th><th>Nº Balcão</th><th>Tipo</th><th>Token</th><th>Ativo</th><th>Ações</th></tr></thead>
                     <tbody></tbody>
                 </table>
             </div>
@@ -231,23 +233,31 @@ $usuario = usuarioLogado();
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${esc(d.nome || '—')}</td>
+                <td>${d.numero ? esc(d.numero) : '—'}</td>
                 <td>${tipoLabel(d.tipo)}</td>
                 <td><code>${d.token.substring(0, 12)}…</code></td>
                 <td>${d.ativo == 1 ? 'Sim' : 'Não'}</td>
-                <td><button class="btn btn-sm" onclick="toggleDisp(${d.id}, '${d.tipo}', '${esc(d.nome || '')}', ${d.ativo})">${d.ativo == 1 ? 'Desativar' : 'Ativar'}</button></td>`;
+                <td><button class="btn btn-sm" onclick="editarNumero(${d.id}, '${esc(d.nome || '')}', '${esc(d.tipo)}', '${esc(d.numero || '')}', ${d.ativo})">Nº</button> <button class="btn btn-sm" onclick="toggleDisp(${d.id}, '${d.tipo}', '${esc(d.nome || '')}', '${esc(d.numero || '')}', ${d.ativo})">${d.ativo == 1 ? 'Desativar' : 'Ativar'}</button></td>`;
             tbody.appendChild(tr);
         });
     }
 
-    async function toggleDisp(id, tipo, nome, ativo) {
-        await api(API_DISP, { acao: 'atualizar', id, tipo, nome, ativo: ativo == 1 ? 0 : 1 });
+    async function toggleDisp(id, tipo, nome, numero, ativo) {
+        await api(API_DISP, { acao: 'atualizar', id, tipo, nome, numero, ativo: ativo == 1 ? 0 : 1 });
+        carregarDispositivos();
+    }
+
+    async function editarNumero(id, nome, tipo, numero, ativo) {
+        const novo = prompt('Número do balcão:', numero);
+        if (novo === null) return;
+        await api(API_DISP, { acao: 'atualizar', id, tipo, nome, numero: novo, ativo });
         carregarDispositivos();
     }
 
     document.getElementById('form-dispositivo').addEventListener('submit', async (e) => {
         e.preventDefault();
         const f = new FormData(e.target);
-        const r = await api(API_DISP, { acao: 'gerar', nome: f.get('nome'), tipo: f.get('tipo') });
+        const r = await api(API_DISP, { acao: 'gerar', nome: f.get('nome'), tipo: f.get('tipo'), numero: f.get('numero') });
         if (r.ok) {
             e.target.reset();
             carregarDispositivos();

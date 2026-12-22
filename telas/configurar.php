@@ -29,6 +29,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $dispId = (int)$db->lastInsertId();
         }
 
+        // Balcão precisa do ecrã de login — terminar sessão atual antes de gravar
+        if ($tipo === 'balcao' && usuarioLogado()) {
+            logoutUsuario();
+        }
+
         $_SESSION['dispositivo_id'] = $dispId;
         $_SESSION['dispositivo'] = [
             'id' => $dispId,
@@ -39,11 +44,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Redirecionar conforme a função escolhida
         if ($tipo === 'balcao') {
-            header('Location: login.php');
+            header('Location: ../login.php');
         } elseif ($tipo === 'visualizacao') {
-            header('Location: telas/visualizacao.php');
+            header('Location: visualizacao.php');
         } else {
-            header('Location: telas/utente.php');
+            header('Location: utente.php');
         }
         exit;
     }
